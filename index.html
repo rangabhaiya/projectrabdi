@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Rabdi: A Proposal for Vibha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sun:#FFC400; --sun-deep:#F2A900; --ink:#16213E; --ink-soft:#44506b;
+  --paper:#FFFFFF; --wash:#FFF3C2; --red:#E5383B; --amber:#F59F00; --green:#1F9D6B;
+  --r:14px;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sun);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800}
+h2{font-size:clamp(1.7rem,4.5vw,2.6rem);font-weight:800}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0 0 1em}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+section{padding:64px 0 20px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);padding:22px;box-shadow:6px 6px 0 var(--ink)}
+.sub{color:var(--ink-soft);font-size:.95rem}
+.btn{background:var(--ink);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:11px 22px;font-weight:700;transition:transform .12s, box-shadow .12s;box-shadow:3px 3px 0 var(--sun-deep)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--sun-deep)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sun-deep)}
+.btn.alt{background:#fff;color:var(--ink)}
+.chip{display:inline-block;background:var(--wash);border:2px solid var(--ink);border-radius:999px;padding:5px 13px;font-weight:600;font-size:.9rem}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font-family:var(--display);font-weight:800;padding:2px 12px;border-radius:6px;transform:rotate(-4deg);letter-spacing:.04em}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:9px 20px;font-size:.85rem;display:flex;justify-content:space-between;gap:12px}
+.bar b{color:var(--sun)}
+.prog{position:absolute;left:0;bottom:0;height:3px;background:var(--sun);width:0}
+
+/* loader */
+#loader{position:fixed;inset:0;background:var(--ink);color:var(--sun);z-index:100;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;transition:opacity .6s}
+#loader pre{font-family:var(--body);font-weight:600;font-size:1rem;margin:0 0 18px;min-height:6.6em;white-space:pre-wrap;text-align:left}
+.lbar{width:min(360px,80vw);height:14px;border:3px solid var(--sun);border-radius:99px;overflow:hidden}
+.lbar i{display:block;height:100%;width:0;background:var(--sun);transition:width 2.6s cubic-bezier(.3,.7,.3,1)}
+
+/* hero */
+.hero{padding-top:56px}
+.hero .sun{font-size:64px;display:inline-block;animation:spin 14s linear infinite}
+.hero h1 span{display:block}
+.hero .em{background:var(--ink);color:var(--sun);display:inline-block;padding:0 .18em;border-radius:10px;transform:rotate(-1.5deg)}
+.hero p{font-size:1.15rem;max-width:560px;margin-top:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* exec */
+.exec p{font-size:1.02rem}
+.exec .tag{font-weight:700;color:var(--ink-soft);font-size:.85rem;margin-bottom:8px}
+.toggle-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+
+/* incident */
+.inc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.inc-grid div{background:var(--wash);border:2px solid var(--ink);border-radius:10px;padding:10px 12px}
+.inc-grid small{display:block;font-weight:700;color:var(--ink-soft)}
+input[type=range]{width:100%;accent-color:var(--ink);height:30px}
+.meter-out{font-weight:700;min-height:3em;background:var(--wash);border-radius:10px;padding:10px 12px;border:2px dashed var(--ink)}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);padding:14px 16px;text-align:left;color:var(--ink)}
+.kpi small{font-weight:700;color:var(--ink-soft);display:block}
+.kpi strong{font-family:var(--display);font-size:1.5rem;display:block}
+.good{color:var(--green)} .bad{color:var(--red)} .mid{color:var(--amber)}
+button.kpi{box-shadow:4px 4px 0 var(--ink);transition:transform .1s}
+button.kpi:hover{transform:translate(-1px,-1px)}
+.row{margin:14px 0}
+.row .lab{display:flex;justify-content:space-between;font-weight:700;margin-bottom:5px}
+.track{height:22px;background:#eee;border:3px solid var(--ink);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--green);transition:width 1.2s cubic-bezier(.3,.7,.3,1),background .4s}
+.fill.red{background:var(--red)} .fill.amber{background:var(--amber)}
+.fill.wip{background:repeating-linear-gradient(45deg,var(--amber) 0 10px,#ffd36b 10px 20px);animation:slide 1s linear infinite;background-size:28px 28px}
+@keyframes slide{to{background-position:28px 0}}
+.alert{margin-top:16px;border:3px solid var(--red);background:#ffe9e9;border-radius:var(--r);padding:16px}
+.alert.amber{border-color:var(--amber);background:#fff4dc}
+.alert h3{display:flex;gap:8px;align-items:center;color:var(--red)}
+.alert.amber h3{color:#a86a00}
+.alert.red h3 .dot{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.checks{list-style:none;padding:0;margin:10px 0 14px}
+.checks li{display:flex;gap:10px;padding:6px 0;opacity:.55;transition:opacity .3s}
+.checks li.done{opacity:1;font-weight:600}
+.checks li .bx{width:22px;height:22px;border:3px solid var(--ink);border-radius:6px;flex:none;display:grid;place-items:center;font-size:.8rem;background:#fff}
+.checks li.done .bx{background:var(--green);color:#fff}
+.qs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qs button{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-weight:600;text-align:left}
+.qs button.on{background:var(--ink);color:#fff}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(22,33,62,.7);display:none;place-items:center;z-index:60;padding:20px}
+.modal.on{display:grid}
+.modal .card{max-width:420px;width:100%}
+
+/* swot */
+.swot{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.swot .card h3{display:flex;align-items:center;gap:10px}
+.swot .L{width:38px;height:38px;border-radius:10px;background:var(--ink);color:var(--sun);display:grid;place-items:center;font-family:var(--display);font-weight:800}
+.swot ul{margin:0;padding-left:20px}
+.swot li{margin:6px 0}
+.bonus{margin-top:14px;background:var(--wash);border:2px dashed var(--ink);border-radius:10px;padding:10px 12px;font-weight:600}
+.scanner{margin-top:16px}
+.log{background:var(--ink);color:#d7ffe9;border-radius:10px;padding:12px 14px;min-height:130px;font-size:.92rem}
+.log div{margin:3px 0}
+.log .ok{color:#7dffb5}
+
+/* traits */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.trait{margin:11px 0;cursor:default}
+.trait .note{font-size:.85rem;color:var(--ink-soft);min-height:1.3em}
+svg text{font-family:var(--body);font-size:11px;font-weight:700;fill:var(--ink)}
+#radarPoly{transform-origin:150px 150px;transform:scale(0);transition:transform 1.1s cubic-bezier(.3,1.3,.5,1)}
+.in #radarPoly{transform:scale(1)}
+.compat label{display:flex;gap:10px;align-items:center;padding:7px 0;font-weight:600;cursor:pointer}
+.compat input{width:20px;height:20px;accent-color:var(--ink)}
+.score{font-family:var(--display);font-size:3rem;font-weight:800;line-height:1}
+
+/* delivery */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.chips button{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:7px 14px;font-weight:600}
+.chips button.on{background:var(--ink);color:var(--sun)}
+.road{position:relative;height:64px;border-bottom:4px dashed var(--ink);margin:10px 0}
+#scooter{position:absolute;bottom:2px;left:0;font-size:38px;transition:left 5s linear;transform:scaleX(-1)}
+#home{position:absolute;right:0;bottom:2px;font-size:38px}
+.eta{font-family:var(--display);font-size:1.4rem;font-weight:800}
+
+/* game */
+.arena{position:relative;height:300px;background:var(--wash);border:3px solid var(--ink);border-radius:var(--r);overflow:hidden;user-select:none;touch-action:manipulation}
+.arena .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-weight:700}
+.drop{position:absolute;top:-50px;font-size:38px;cursor:pointer;animation:fall linear forwards;padding:4px;background:none;border:0}
+@keyframes fall{to{top:310px}}
+.hud{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
+
+/* timeline */
+.steps{display:flex;gap:0;margin:8px 0 18px;overflow-x:auto;padding-bottom:4px}
+.step{flex:1;min-width:92px;text-align:center;background:none;border:0;color:var(--ink);padding:0 4px;position:relative}
+.step .n{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:#fff;display:grid;place-items:center;margin:0 auto 6px;font-size:1.25rem;position:relative;z-index:1}
+.step.act .n{background:var(--ink)}
+.step.past .n{background:var(--green)}
+.step::before{content:"";position:absolute;top:21px;left:-50%;width:100%;height:4px;background:var(--ink);z-index:0}
+.step:first-child::before{display:none}
+.step span{font-size:.8rem;font-weight:700}
+.phase h3{margin-bottom:.2em}
+.phase .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.phase .kv div{background:var(--wash);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font-size:.93rem}
+.phase .kv b{display:block}
+
+/* decision */
+.final ul{padding-left:20px}
+.decide{position:relative;height:150px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+#rej{position:relative;transition:transform .18s}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.slots button{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;font-weight:600}
+.slots button.on{background:var(--ink);color:var(--sun)}
+.reply{background:var(--wash);border:2px dashed var(--ink);border-radius:10px;padding:12px;font-weight:600;margin:10px 0}
+.hide{display:none}
+.conf{position:fixed;top:-40px;font-size:30px;z-index:70;animation:cf linear forwards;pointer-events:none}
+@keyframes cf{to{transform:translateY(110vh) rotate(540deg)}}
+footer{padding:50px 0 70px;text-align:center;font-weight:600}
+
+.wyr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.wyr{grid-template-columns:1fr}}
+.wyr button{background:#fff;border:3px solid var(--ink);border-radius:var(--r);padding:16px;font-weight:700;text-align:left;box-shadow:4px 4px 0 var(--ink);transition:transform .1s}
+.wyr button:hover:not(:disabled){transform:translate(-1px,-1px)}
+.wyr button:disabled{cursor:default}
+.wyr button.you{background:var(--sun)}
+.wyr button.yash{outline:3px dashed var(--ink);outline-offset:3px}
+.dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:14px}
+.dcard{background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);padding:18px;box-shadow:6px 6px 0 var(--ink);display:flex;flex-direction:column;gap:8px}
+.dcard .ic{font-size:2.2rem}
+.dcard h3{margin:0}
+.dcard .pitch{display:none;background:var(--wash);border:2px dashed var(--ink);border-radius:10px;padding:10px 12px;font-size:.95rem}
+.dcard.open .pitch{display:block}
+.dcard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.dcard .acts button{border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:600;background:#fff}
+.dcard .acts button.on{background:var(--ink);color:var(--sun)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero .sun,.fill.wip,.alert.red h3 .dot{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+  .fill,#scooter{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div id="loader" role="status">
+  <pre id="lt"></pre>
+  <div class="lbar"><i id="lf"></i></div>
+</div>
+
+<div class="bar"><span><b>Project Rabdi</b> · Strictly confidential (but adorable)</span><span>For: Vibha</span><div class="prog" id="prog"></div></div>
+
+<main>
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="sun" aria-hidden="true">🌻</div>
+    <h1><span>Hi Vibha.</span><span>I know you thought I’d do this.</span><span>And yes, here I am, doing this <span class="em">FOR YOU.</span></span></h1>
+    <p>This is an interactive page. Poke every button, drag every slider, and get to know me a little better. Nothing here is legally binding, except the rabdi clause.</p>
+    <button class="btn" onclick="document.getElementById('exec').scrollIntoView()">Begin onboarding ↓</button>
+  </div>
+</section>
+
+<!-- EXEC SUMMARY -->
+<section id="exec">
+  <div class="wrap reveal">
+    <h2>Executive summary</h2>
+    <div class="card exec">
+      <div class="tag" id="execTag">Corporate version</div>
+      <div id="execBody">
+        <p>Following a mutually initiated engagement across Bumble and Instagram, Yash Industries Pvt. Ltd. (“the Company”) identifies a significant opportunity for strategic interpersonal exploration with Vibha (“the Stakeholder”).</p>
+        <p>By leveraging our existing rapport, a scalable banter pipeline and a shared appetite for drama, we propose a low-risk, high-chai pilot designed to unlock mutual value, align on sunflowers and dogs, and establish a robust feedback loop going forward.</p>
+        <p>Key deliverables include the immediate sunsetting of the phrase “we should meet sometime”, and a go-to-market strategy for rabdi.</p>
+      </div>
+      <div class="toggle-row">
+        <button class="btn alt" id="trBtn">Translate to human</button>
+        <span class="sub">Jargon level: dangerously high</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INCIDENT -->
+<section>
+  <div class="wrap reveal">
+    <h2>Incident report: The Rabdi Situation</h2>
+    <div class="card">
+      <span class="stamp">POST-MORTEM</span>
+      <div class="inc-grid">
+        <div><small>Severity</small>P1: dessert emergency</div>
+        <div><small>Root cause</small>Rabdi. It was right there.</div>
+        <div><small>Impact</small>One (1) stakeholder stood up</div>
+        <div><small>Mitigating factor</small>It was excellent rabdi (peer review pending)</div>
+      </div>
+      <p><b>Corrective action:</b> The Company accepts full accountability and will share rabdi with the Stakeholder. Some of it. A fair split is under negotiation.</p>
+      <label for="sorry"><b>Apology-o-meter.</b> Drag to set how sorry the Company is:</label>
+      <input type="range" id="sorry" min="0" max="100" value="40">
+      <div class="meter-out" id="sorryOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section>
+  <div class="wrap reveal">
+    <h2>Current status dashboard</h2>
+    <div class="kpis">
+      <div class="kpi"><small>Current status</small><strong class="good">Matched ✓</strong></div>
+      <div class="kpi"><small>Due diligence</small><strong class="mid">Incomplete</strong></div>
+      <div class="kpi"><small>Risk appetite</small><strong class="bad">High 🔥</strong></div>
+      <button class="kpi" id="phoneBtn"><small>Phone number access</small><strong class="bad">Currently missing</strong><small>Tap to request</small></button>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="lab"><span>How much Vibha knows about Yash</span><span class="good">High</span></div>
+        <div class="track"><div class="fill" data-w="82"></div></div>
+      </div>
+      <div class="row">
+        <div class="lab"><span>How much Yash knows about Vibha</span><span class="bad" id="yk">Low</span></div>
+        <div class="track"><div class="fill red" id="ykFill" data-w="22"></div></div>
+      </div>
+
+      <div class="alert red" id="alertBox">
+        <h3><span class="dot">🚩</span><span id="alertTitle">Red flag: information asymmetry detected</span></h3>
+        <p id="alertText">Yash has been profiled extensively. Vibha remains largely a mystery. This imbalance is unsustainable and must be corrected.</p>
+        <b>Recommended resolutions:</b>
+        <ul class="checks" id="checks">
+          <li><span class="bx"></span>Schedule an actual date</li>
+          <li><span class="bx"></span>Conduct in-person meetings (chai-based)</li>
+          <li><span class="bx"></span>Exchange phone numbers, at the Stakeholder’s sole discretion</li>
+          <li><span class="bx"></span>Let Yash ask questions. So many questions.</li>
+        </ul>
+        <button class="btn" id="resolveBtn">Apply recommended resolutions</button>
+      </div>
+
+      <p style="margin:18px 0 6px"><b>Preview of Yash’s questions for you</b> <span class="sub">(tap one to see why he’s asking)</span></p>
+      <div class="qs" id="qs"></div>
+      <p class="sub" id="qAns" style="margin-top:10px;min-height:1.5em"></p>
+    </div>
+  </div>
+</section>
+
+<!-- SWOT -->
+<section>
+  <div class="wrap reveal">
+    <h2>SWOT analysis: meeting and knowing me</h2>
+    <div class="swot">
+      <div class="card">
+        <h3><span class="L">S</span>Strengths</h3>
+        <ul>
+          <li>Cute (independently verified by my mother)</li>
+          <li>Goofy at no extra cost</li>
+          <li>Funny, in a way that works even on a Monday</li>
+          <li>Excellent company. Zero awkward silences, guaranteed or your chai back.</li>
+        </ul>
+        <div class="bonus">🏅 Brownie points: strong literature knowledge, even when drunk. Slurred Ghalib is still Ghalib.</div>
+      </div>
+      <div class="card">
+        <h3><span class="L">W</span>Weaknesses</h3>
+        <ul>
+          <li>Not very hungry, yet will always eat your dessert</li>
+          <li>Ragebaiting is a core competency. Sorry in advance.</li>
+          <li>Will send you 40 reels and ask “did you see it?” within 4 minutes</li>
+          <li>Has stood you up once for rabdi. Repeat offender risk: low, but non-zero.</li>
+          <li>Confidence is slightly ahead of the evidence</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="L">O</span>Opportunities</h3>
+        <ul>
+          <li>Chai runs at unreasonable hours</li>
+          <li>Cafe exploration, with a proper review system</li>
+          <li>Sunflower spotting, a market with huge untapped potential</li>
+          <li>Dog spotting on walks, and ignoring each other in favour of every dog we see</li>
+          <li>Drama: shared, curated, and always well-sourced</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="L">T</span>Threats</h3>
+        <ul>
+          <li>My sister is smarter than every intelligence agency combined. She will find out everything and review your entire existence.</li>
+          <li>Rabdi shortage in the region</li>
+          <li>You discovering that I really do have opinions about everything</li>
+        </ul>
+        <div class="scanner">
+          <button class="btn" id="scanBtn">Tell my sister about Vibha</button>
+          <div class="log" id="log" aria-live="polite" style="margin-top:12px"><div class="sub" style="color:#9fb4d9">Awaiting trigger…</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY ME -->
+<section>
+  <div class="wrap reveal" id="whyWrap">
+    <h2>Why you should see me</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Product features</h3>
+        <div id="traits"></div>
+      </div>
+      <div style="display:grid;gap:18px">
+        <div class="card" style="text-align:center">
+          <h3>Personality radar</h3>
+          <svg viewBox="0 0 300 300" width="100%" style="max-width:340px" id="radar" role="img" aria-label="Radar chart of personality traits"></svg>
+        </div>
+        <div class="card">
+          <h3>Reel delivery calculator</h3>
+          <label for="reels">Reels sent per week: <b id="reelN">20</b></label>
+          <input type="range" id="reels" min="0" max="200" value="20">
+          <div class="meter-out" id="reelOut"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card compat" style="margin-top:18px">
+      <div class="two">
+        <div>
+          <h3>Compatibility engine</h3>
+          <p class="sub">Tick what applies to you.</p>
+          <label><input type="checkbox" data-p="9" data-m="">We both love dogs 🐕</label>
+          <label><input type="checkbox" data-p="9">We both love sunflowers 🌻</label>
+          <label><input type="checkbox" data-p="9">We both love drama in life 🎭</label>
+          <label><input type="checkbox" data-p="5">Chai over coffee ☕</label>
+          <label><input type="checkbox" data-p="3" data-d="1">Dessert sharing 🍨</label>
+        </div>
+        <div style="text-align:center">
+          <div class="sub">Compatibility score</div>
+          <div class="score" id="score">60</div>
+          <div class="meter-out" id="verdict" style="margin-top:12px">Baseline: you matched with me. That’s already a good sign.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DELIVERY -->
+<section>
+  <div class="wrap reveal">
+    <h2>Value-add: your personal delivery partner</h2>
+    <div class="card">
+      <p>As a data scientist at Blinkit, I know delivery. Select your cart and I’ll dispatch myself.</p>
+      <div class="chips" id="cart">
+        <button data-i="Rabdi 🥣">Rabdi 🥣</button>
+        <button data-i="Sunflowers 🌻">Sunflowers 🌻</button>
+        <button data-i="Chai ☕">Chai ☕</button>
+        <button data-i="Dog treats 🦴">Dog treats 🦴</button>
+        <button data-i="Me 🙋">Me 🙋</button>
+      </div>
+      <div class="road"><span id="scooter">🛵</span><span id="home">🏠</span></div>
+      <div class="eta" id="eta">ETA: 10 minutes</div>
+      <p class="sub" id="etaNote" style="margin:6px 0 12px">Cart is empty. Nothing will be delivered.</p>
+      <button class="btn" id="dispatch">Dispatch Yash 🛵</button>
+      <p class="sub" style="margin-top:12px">Terms: delivery only after you say yes and share an address yourself. No surprise visits. Legal said no, and so did common sense.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section>
+  <div class="wrap reveal">
+    <h2>Mini game: catch the rabdi</h2>
+    <div class="card">
+      <div class="hud"><span>Rabdi caught: <b id="gScore">0</b></span><span>Time: <b id="gTime">20</b>s</span></div>
+      <div class="arena" id="arena"><div class="msg" id="gMsg">Tap the 🥣 as it falls. Avoid the 🥦. Yash is hungry, so you’re competing.</div></div>
+      <div style="margin-top:12px"><button class="btn" id="gStart">Start</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- WOULD YOU RATHER -->
+<section>
+  <div class="wrap reveal">
+    <h2>Would you rather: warm-up round</h2>
+    <div class="card">
+      <div class="hud"><span id="wyrCount">Question 1 of 6</span><span>Agreement with Yash: <b id="wyrScore">0</b></span></div>
+      <h3 id="wyrQ" style="min-height:2.6em"></h3>
+      <div class="wyr">
+        <button id="wyrA"></button>
+        <button id="wyrB"></button>
+      </div>
+      <div class="meter-out hide" id="wyrOut" style="margin-top:14px"></div>
+      <div style="margin-top:12px"><button class="btn hide" id="wyrNext">Next question</button></div>
+      <p class="sub" style="margin-top:12px">Your turn next: bring your most unconventional one on our first chai. The better one wins the last bite of rabdi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PILOT -->
+<section>
+  <div class="wrap reveal">
+    <h2>Proposed pilot project</h2>
+    <div class="card">
+      <div class="steps" id="steps"></div>
+      <div class="phase" id="phase"></div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn alt" id="prevPh">Back</button>
+        <button class="btn" id="nextPh">Advance to next phase</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BONUS DATES -->
+<section>
+  <div class="wrap reveal">
+    <h2>Bonus: Phase 2 expansion pack</h2>
+    <p class="sub" style="max-width:560px">Upsell opportunities beyond the pilot. Tap an idea to see the pitch, and shortlist the ones you like. Your picks get added to your reply at the end.</p>
+    <div class="dates" id="dates"></div>
+    <div class="card" style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <button class="btn" id="spin">Surprise me 🎲</button>
+      <div id="spinOut" class="meter-out" style="flex:1;min-width:220px">Can’t decide? Let the algorithm pick.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section>
+  <div class="wrap reveal final">
+    <h2>Final takeaways and decision</h2>
+    <div class="card">
+      <ul>
+        <li>Mutual interest has been established and documented.</li>
+        <li>Due diligence is best completed offline, with chai.</li>
+        <li>The information gap (Yash knows too little about Vibha) must be closed in person.</li>
+        <li>Rabdi will be addressed jointly, as a measure of goodwill.</li>
+      </ul>
+      <p><b>Decision required from the Stakeholder:</b></p>
+      <div class="decide" id="decide">
+        <button class="btn" id="yes">Approve ✅</button>
+        <button class="btn alt" id="rej">Reject</button>
+        <button class="btn alt" id="more">Request more data</button>
+      </div>
+      <p class="sub" id="decideNote"></p>
+
+      <div id="afterYes" class="hide">
+        <h3>Approved. Pick a slot.</h3>
+        <div class="slots" id="slots"></div>
+        <div class="reply" id="reply"></div>
+        <button class="btn" id="copy">Copy this reply</button>
+        <span class="sub" id="copied"></span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Made with questionable confidence, genuine intent and a bowl of rabdi. 🌻</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3>Access request submitted</h3>
+    <p>Your request for Vibha’s phone number has been escalated to the only person who can approve it: Vibha.</p>
+    <p class="sub">Expected SLA: whenever she feels like it. No pressure. Lots of pressure. No pressure.</p>
+    <button class="btn" onclick="document.getElementById('modal').classList.remove('on')">Understood</button>
+  </div>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* loader */
+(function(){
+  const lines=["Booting Yash Industries™…","Loading apology module… done","Locating rabdi… still looking","Warming up chai… ok","Ready."];
+  const lt=$("#lt");let i=0;
+  const t=setInterval(()=>{lt.textContent+= (i?"\n":"")+lines[i++];if(i>=lines.length)clearInterval(t)},520);
+  requestAnimationFrame(()=>setTimeout(()=>$("#lf").style.width="100%",50));
+  setTimeout(()=>{const l=$("#loader");l.style.opacity=0;setTimeout(()=>l.remove(),650)},3000);
+})();
+
+/* scroll progress */
+addEventListener("scroll",()=>{
+  const h=document.documentElement;
+  $("#prog").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
+},{passive:true});
+
+/* reveal + bar fills */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){
+    e.target.classList.add("in");
+    $$(".fill[data-w]",e.target).forEach(f=>f.style.width=f.dataset.w+"%");
+    io.unobserve(e.target);
+  }
+}),{threshold:.12});
+$$(".reveal").forEach(r=>io.observe(r));
+
+/* exec translate */
+let human=false;
+$("#trBtn").onclick=()=>{
+  human=!human;
+  $("#execTag").textContent=human?"Human version":"Corporate version";
+  $("#execBody").innerHTML=human
+   ?"<p>We matched. We talk. You seem fun, and I’d like to take you out for chai.</p><p>We both like dogs, sunflowers and drama, which is a solid foundation. Also I owe you a proper apology for the rabdi thing, preferably in person.</p><p>Please say yes.</p>"
+   :"<p>Following a mutually initiated engagement across Bumble and Instagram, Yash Industries Pvt. Ltd. (“the Company”) identifies a significant opportunity for strategic interpersonal exploration with Vibha (“the Stakeholder”).</p><p>By leveraging our existing rapport, a scalable banter pipeline and a shared appetite for drama, we propose a low-risk, high-chai pilot designed to unlock mutual value, align on sunflowers and dogs, and establish a robust feedback loop going forward.</p><p>Key deliverables include the immediate sunsetting of the phrase “we should meet sometime”, and a go-to-market strategy for rabdi.</p>";
+  $("#trBtn").textContent=human?"Translate back to corporate":"Translate to human";
+};
+
+/* apology meter */
+const sorryMsgs=[
+ "Mildly sorry. Would apologise again if the rabdi was this good.",
+ "Fairly sorry. Has drafted three apology texts and deleted two.",
+ "Properly sorry. Will bring chai and say it to your face.",
+ "Deeply sorry. Willing to split the rabdi 50/50.",
+ "Maximum sorry. Will personally carry rabdi to you, and pay for it."
+];
+const sorry=$("#sorry");
+const updS=()=>$("#sorryOut").textContent=sorryMsgs[Math.min(4,Math.floor(sorry.value/20))]+" ("+sorry.value+"%)";
+sorry.oninput=updS;updS();
+
+/* phone modal */
+$("#phoneBtn").onclick=()=>$("#modal").classList.add("on");
+$("#modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("on")};
+addEventListener("keydown",e=>{if(e.key==="Escape")$("#modal").classList.remove("on")});
+
+/* resolutions */
+$("#resolveBtn").onclick=function(){
+  const lis=$$("#checks li");
+  lis.forEach((li,i)=>setTimeout(()=>{li.classList.add("done");$(".bx",li).textContent="✓"},i*450));
+  setTimeout(()=>{
+    const f=$("#ykFill");f.classList.remove("red");f.classList.add("amber");f.style.width="58%";
+    $("#yk").textContent="Improving";$("#yk").className="mid";
+    const a=$("#alertBox");a.classList.remove("red");a.classList.add("amber");
+    $("#alertTitle").textContent="Flag downgraded to amber";
+    $("#alertText").textContent="Resolutions applied on paper. Full resolution requires in-person execution. This is where you come in.";
+    $("#alertBox h3 .dot").textContent="🟠";
+  },lis.length*450+100);
+  this.disabled=true;this.textContent="Resolutions applied";
+};
+const Q=[
+ ["Your most unhinged would-you-rather?","We love these. I have a prepared list. Scroll down to start practising."],
+ ["Chai or coffee order?","This determines your entire personality. Obviously."],
+ ["Your most dramatic life moment?","I have time. I have snacks."],
+ ["Sunflower memory?","Because we both love them, and I need evidence."],
+ ["Worst restaurant you’ve been to?","Helps calibrate my taste, which is still under progress."]
+];
+Q.forEach((q,i)=>{const b=document.createElement("button");b.textContent=q[0];
+  b.onclick=()=>{$$("#qs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#qAns").textContent="Why I’m asking: "+q[1]};
+  $("#qs").appendChild(b)});
+
+/* sister scanner */
+$("#scanBtn").onclick=function(){
+  this.disabled=true;
+  const L=$("#log");L.innerHTML="";
+  const steps=[
+   "Sister received the name “Vibha”…",
+   "Instagram followers audited ✓",
+   "Mutual friends traced ✓",
+   "Bumble prompts psychoanalysed ✓",
+   "School and college timeline reconstructed ✓",
+   "Favourite chai order inferred ✓",
+   "Full review drafted. Rating: pending.",
+   "Time elapsed: 3 minutes. FBI, MI6 and RAW have requested training."
+  ];
+  steps.forEach((s,i)=>setTimeout(()=>{
+    const d=document.createElement("div");d.textContent=s;if(s.includes("✓"))d.className="ok";L.appendChild(d);
+    if(i===steps.length-1)this.disabled=false;
+  },i*650));
+};
+
+/* traits */
+const T=[
+ ["Emotionally available",85,"Feelings: accessible, and not behind a paywall"],
+ ["Unapologetically vocal",95,"Will share opinions at a volume of 11"],
+ ["Funny",90,"Self-rated. Peer review in progress."],
+ ["Reel sender",99,"Elite tier. Your inbox is my product."],
+ ["Politically opinionated",88,"Debates are welcome. Snacks are mandatory."],
+ ["Delusional confidence",97,"Evidence not required"],
+ ["People’s person",80,"Talks to every dog, auto driver and chai uncle"],
+ ["Plays around, can’t handle finding out",70,"Will tease you, then panic when you tease back"],
+ ["Taste in restaurants",55,"Under progress. Please contribute suggestions.",true]
+];
+const tw=$("#traits");
+T.forEach(t=>{
+  const d=document.createElement("div");d.className="trait";
+  d.innerHTML=`<div class="lab" style="display:flex;justify-content:space-between;font-weight:700"><span>${t[0]}</span><span>${t[3]?"Under progress":t[1]+"%"}</span></div><div class="track"><div class="fill ${t[3]?"wip":""}" data-w="${t[1]}"></div></div><div class="note"></div>`;
+  d.onmouseenter=d.onclick=()=>{$$(".trait .note").forEach(n=>n.textContent="");$(".note",d).textContent=t[2]};
+  tw.appendChild(d);
+});
+
+/* radar */
+(function(){
+  const svg=$("#radar"),cx=150,cy=150,R=100,n=T.length,ns="http://www.w3.org/2000/svg";
+  const short=["Available","Vocal","Funny","Reels","Opinions","Confidence","People","FAFO","Restaurants"];
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  let h="";
+  [.25,.5,.75,1].forEach(k=>{h+=`<polygon points="${T.map((_,i)=>pt(i,R*k).join(",")).join(" ")}" fill="none" stroke="#16213E" stroke-opacity=".25"/>`});
+  T.forEach((_,i)=>{const[x,y]=pt(i,R);h+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#16213E" stroke-opacity=".25"/>`;
+    const[lx,ly]=pt(i,R+22);h+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${short[i]}</text>`});
+  h+=`<polygon id="radarPoly" points="${T.map((t,i)=>pt(i,R*t[1]/100).join(",")).join(" ")}" fill="#FFC400" fill-opacity=".75" stroke="#16213E" stroke-width="3"/>`;
+  svg.innerHTML=h;
+})();
+
+/* reels */
+const reels=$("#reels");
+function updR(){
+  const n=+reels.value;$("#reelN").textContent=n;
+  const o=n===0?"Zero reels. Who are you, and what have you done with Yash?"
+   :n<30?"Light usage. Comfortable. Your notifications are safe."
+   :n<80?"Moderate usage. You will start replying “😂” out of habit."
+   :n<150?"Heavy usage. A separate inbox is recommended."
+   :"Legendary. Please consult a doctor. Or at least mute me for a bit.";
+  $("#reelOut").textContent=o;
+}
+reels.oninput=updR;updR();
+
+/* compatibility */
+const cs=$$(".compat input");
+function updC(){
+  let s=60;cs.forEach(c=>{if(c.checked)s+=+c.dataset.p});
+  $("#score").textContent=s;
+  const dessert=cs[4].checked;
+  $("#verdict").textContent=
+   s<=60?"Baseline: you matched with me. That’s already a good sign."
+   :s<80?"Promising. The data is leaning my way."
+   :s<95?"Strong alignment. The committee is smiling."
+   :"Dangerous levels of compatibility. Please consult my sister.";
+  if(dessert)$("#verdict").textContent+=" Note: I will eat part of your dessert.";
+}
+cs.forEach(c=>c.onchange=updC);
+
+/* delivery */
+const cart=new Set();
+$$("#cart button").forEach(b=>b.onclick=()=>{
+  b.classList.toggle("on");b.classList.contains("on")?cart.add(b.dataset.i):cart.delete(b.dataset.i);
+  $("#etaNote").textContent=cart.size?"Cart: "+[...cart].join(", ")+". Delivery fee: one good laugh.":"Cart is empty. Nothing will be delivered.";
+});
+let delivering=false;
+$("#dispatch").onclick=function(){
+  if(!cart.size){$("#etaNote").textContent="Add at least one item. Even I can’t deliver nothing.";return}
+  if(delivering)return;delivering=true;
+  const sc=$("#scooter");sc.style.transition="none";sc.style.left="0";
+  void sc.offsetWidth;sc.style.transition="";
+  setTimeout(()=>sc.style.left="calc(100% - 90px)",30);
+  const e=$("#eta"),stages=[["ETA: 10 minutes","Picking up your order…"],["ETA: 7 minutes","Dodging traffic, not rabdi."],["ETA: 3 minutes","Rehearsing a smooth greeting."],["ETA: 1 minute","Ringing the bell once. Not twice. We have boundaries."],["Arrived ✓","Please open the door. Or don’t. Consent is key."]];
+  stages.forEach((s,i)=>setTimeout(()=>{e.textContent=s[0];$("#etaNote").textContent=s[1];if(i===stages.length-1)delivering=false},i*1250));
+};
+
+/* game */
+(function(){
+  const arena=$("#arena");let score=0,t=20,run=false,sp,tm;
+  function spawn(){
+    if(!run)return;
+    const good=Math.random()>.28;
+    const b=document.createElement("button");b.className="drop";b.textContent=good?"🥣":"🥦";
+    b.setAttribute("aria-label",good?"rabdi":"broccoli");
+    b.style.left=Math.random()*(arena.clientWidth-60)+"px";
+    b.style.animationDuration=(2+Math.random()*1.6)+"s";
+    b.onpointerdown=ev=>{ev.preventDefault();score+=good?1:-1;if(score<0)score=0;$("#gScore").textContent=score;b.remove()};
+    b.onanimationend=()=>b.remove();
+    arena.appendChild(b);
+  }
+  function end(){
+    run=false;clearInterval(sp);clearInterval(tm);
+    $$(".drop",arena).forEach(d=>d.remove());
+    const m=score<6?"Caught "+score+". Yash would have caught more, but that’s fine.":score<14?"Caught "+score+". Respectable. Rabdi is safe with you.":"Caught "+score+". Impressive. You may keep the rabdi. Mostly.";
+    arena.innerHTML='<div class="msg" id="gMsg">'+m+'</div>';
+    $("#gStart").disabled=false;$("#gStart").textContent="Play again";
+  }
+  $("#gStart").onclick=function(){
+    arena.innerHTML="";score=0;t=20;run=true;
+    $("#gScore").textContent=0;$("#gTime").textContent=20;this.disabled=true;
+    sp=setInterval(spawn,430);
+    tm=setInterval(()=>{t--;$("#gTime").textContent=t;if(t<=0)end()},1000);
+  };
+})();
+
+/* would you rather */
+const W=[
+ ["Fight one horse-sized duck, or 100 duck-sized horses?","One horse-sized duck","100 duck-sized horses",1,"100 horses. I have a plan, and it involves rabdi as bait."],
+ ["Every chai you drink is lukewarm, or every sunflower you see is wilted?","Lukewarm chai forever","Wilted sunflowers forever",1,"Wilted flowers. Lukewarm chai is a crime."],
+ ["Your life has a permanent laugh track, or a dramatic background score?","Laugh track","Dramatic background score",1,"Dramatic score. We love drama, and the entrances would be elite."],
+ ["Talk to every animal, but they all gossip about you, or read minds, but only when people think about food?","Talk to animals (gossip included)","Read food thoughts only",0,"Talk to animals. I can handle the gossip. I’m already dramatic."],
+ ["Always arrive 30 minutes early, or always 30 minutes late?","30 minutes early","30 minutes late",0,"Early. Obviously. (This is not about the rabdi incident.)"],
+ ["The last bite of dessert, always, or never having to share a dessert again?","Always the last bite","Never share dessert again",0,"The last bite. And yours. Sorry in advance."]
+];
+let wi=0,wscore=0,wdone=false;
+function wyrShow(){
+  const w=W[wi];wdone=false;
+  $("#wyrCount").textContent="Question "+(wi+1)+" of "+W.length;
+  $("#wyrQ").textContent=w[0];
+  [["#wyrA",w[1]],["#wyrB",w[2]]].forEach(([s,t])=>{const b=$(s);b.textContent=t;b.disabled=false;b.className=""});
+  $("#wyrOut").classList.add("hide");$("#wyrNext").classList.add("hide");
+}
+function wyrPick(i){
+  if(wdone)return;wdone=true;
+  const w=W[wi];
+  $(i===0?"#wyrA":"#wyrB").classList.add("you");
+  $(w[3]===0?"#wyrA":"#wyrB").classList.add("yash");
+  $("#wyrA").disabled=$("#wyrB").disabled=true;
+  const agree=i===w[3];if(agree)wscore++;
+  $("#wyrScore").textContent=wscore;
+  $("#wyrOut").textContent="Yash’s pick (dashed outline): "+w[4]+(agree?" We agree. Concerning, but good.":" We disagree. Debate scheduled for the first chai.");
+  $("#wyrOut").classList.remove("hide");
+  const last=wi===W.length-1;
+  $("#wyrNext").textContent=last?"See final result":"Next question";
+  $("#wyrNext").classList.remove("hide");
+}
+$("#wyrA").onclick=()=>wyrPick(0);
+$("#wyrB").onclick=()=>wyrPick(1);
+$("#wyrNext").onclick=()=>{
+  if(wi<W.length-1){wi++;wyrShow();return}
+  const v=wscore>=5?"Near-identical brains. Slightly alarming.":wscore>=3?"Strong overlap, with enough disagreement to keep things interesting.":"Opposite instincts. Which means excellent debates.";
+  $("#wyrQ").textContent="Final result: "+wscore+" out of "+W.length+" agreements.";
+  $("#wyrA").classList.add("hide");$("#wyrB").classList.add("hide");
+  $("#wyrOut").textContent=v+" Round two happens live.";
+  $("#wyrNext").textContent="Play again";
+  $("#wyrNext").onclick=()=>{wi=0;wscore=0;$("#wyrScore").textContent=0;$("#wyrA").classList.remove("hide");$("#wyrB").classList.remove("hide");$("#wyrNext").onclick=wyrNextDefault;wyrShow()};
+};
+const wyrNextDefault=$("#wyrNext").onclick;
+wyrShow();
+
+/* pilot */
+const PH=[
+ ["☕","Chai or coffee","Discovery call","Meet for chai or coffee. Pre-agreed cafe, public, well lit, no pressure.","Minimum 3 genuine laughs","Awkward silence. Mitigation: I have 40 reels ready.","Duration: 60 to 90 minutes"],
+ ["🚶","The walk","Field study","A casual walk afterwards. Route chosen by Vibha. Any dog sighted gets full attention.","Smooth conversation while moving","Wrong turns. Mitigation: Google Maps, and Yash’s (limited) sense of direction.","Duration: until we run out of road or topics"],
+ ["👥","Verification","Stakeholder review","Friends meet Yash. Friends interrogate Yash. Yash’s sister is already ahead of everyone.","Friends’ approval, sister’s approval","Sister finds something. Mitigation: pre-emptive honesty.","Duration: as long as the group chat takes"],
+ ["📋","Assessment","Performance review","A 360-degree review: banter quality, chai taste, dog tolerance, dessert behaviour.","Overall score of 7/10 or above","Dessert theft flagged. Mitigation: bring dessert, buy extra.","Duration: a few days of silent thinking"],
+ ["🥣","Decision","Go / no-go","Three outcomes: go, no-go, or go-with-rabdi. Only one is recommended.","Mutual yes","None. Rabdi is the control variable.","Duration: instantaneous, then rabdi"]
+];
+let ph=0;
+function renderPh(){
+  $("#steps").innerHTML=PH.map((p,i)=>`<button class="step ${i===ph?"act":""} ${i<ph?"past":""}" data-i="${i}"><div class="n">${i<ph?"✓":p[0]}</div><span>${p[1]}</span></button>`).join("");
+  $$("#steps .step").forEach(s=>s.onclick=()=>{ph=+s.dataset.i;renderPh()});
+  const p=PH[ph];
+  $("#phase").innerHTML=`<h3>${p[1]}: ${p[2]}</h3><p>${p[3]}</p><div class="kv"><div><b>Success metric</b>${p[4]}</div><div><b>Risk</b>${p[5]}</div><div><b>Timeline</b>${p[6]}</div></div>`;
+  $("#prevPh").disabled=ph===0;
+  $("#nextPh").disabled=ph===PH.length-1;
+  $("#nextPh").textContent=ph===PH.length-1?"Pilot complete 🎉":"Advance to next phase";
+}
+$("#prevPh").onclick=()=>{if(ph>0){ph--;renderPh()}};
+$("#nextPh").onclick=()=>{if(ph<PH.length-1){ph++;renderPh()}};
+renderPh();
+
+/* bonus dates */
+const shortlist=new Set();
+const D=[
+ ["🎨","Art and craft date","Pottery, painting, or a DIY workshop, side by side.","We each make something. Mine will look like modern art, as in: confusing. Yours will be good. We swap, judge each other, and display both on a shelf.","Art and craft date"],
+ ["🎭","Plays and theatre","A live play, then a full post-show review over chai.","We both love drama in life, so let’s watch it on a stage for once. Post-show discussion is mandatory: plot, acting, and who in the audience was clearly lost.","Play or theatre night"],
+ ["🏛️","Museum visit","Wander through a museum and rate everything out of 10.","Slow walk, loud whispers, strong opinions about what counts as art. Café stop included, because a museum without chai is just a very quiet warehouse.","Museum visit"]
+];
+D.forEach(d=>{
+  const c=document.createElement("div");c.className="dcard";
+  c.innerHTML=`<div class="ic">${d[0]}</div><h3>${d[1]}</h3><p style="margin:0">${d[2]}</p><div class="pitch">${d[3]}</div><div class="acts"><button class="see">See the pitch</button><button class="pick">Shortlist</button></div>`;
+  $(".see",c).onclick=()=>{c.classList.toggle("open");$(".see",c).textContent=c.classList.contains("open")?"Hide pitch":"See the pitch"};
+  $(".pick",c).onclick=function(){
+    this.classList.toggle("on");this.textContent=this.classList.contains("on")?"Shortlisted ✓":"Shortlist";
+    this.classList.contains("on")?shortlist.add(d[4]):shortlist.delete(d[4]);
+    if(!$("#afterYes").classList.contains("hide"))reply();
+  };
+  $("#dates").appendChild(c);
+});
+const spinPicks=[
+ "Verdict: pottery, then chai. Warning: your bowl will be better than mine.",
+ "Verdict: a play, then a loud post-show debate. I’ll bring the opinions.",
+ "Verdict: a museum, then a café. We rate every painting out of 10.",
+ "Verdict: all three, over three weekends. Ambitious, but the committee approves.",
+ "Verdict: rabdi first, art after. A sound sequencing decision."
+];
+$("#spin").onclick=()=>{$("#spinOut").textContent=spinPicks[Math.floor(Math.random()*spinPicks.length)]};
+
+/* decision */
+function confetti(){
+  const em=["🌻","🥣","☕","🐕","✨"];
+  for(let i=0;i<36;i++){const c=document.createElement("div");c.className="conf";c.textContent=em[i%em.length];
+    c.style.left=Math.random()*100+"vw";c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=Math.random()*.8+"s";
+    document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}
+}
+let dodges=0;
+const rej=$("#rej");
+function dodge(){
+  dodges++;
+  const box=$("#decide").getBoundingClientRect(),b=rej.getBoundingClientRect();
+  if(dodges>=7){rej.textContent="Button was made redundant";rej.disabled=true;rej.style.transform="none";$("#decideNote").textContent="The Reject button has been laid off. Restructuring happens.";return}
+  const dx=(Math.random()-.5)*Math.min(box.width-b.width,300),dy=Math.random()*70+10;
+  rej.style.transform=`translate(${dx}px,${dy}px) rotate(${(Math.random()-.5)*20}deg)`;
+  const lines=["Too slow.","Nope.","Try again.","Almost.","The button is shy.","Still no."];
+  $("#decideNote").textContent=lines[dodges%lines.length];
+}
+rej.addEventListener("mouseenter",dodge);
+rej.addEventListener("touchstart",e=>{e.preventDefault();dodge()},{passive:false});
+rej.addEventListener("click",e=>{e.preventDefault();dodge()});
+$("#more").onclick=()=>$("#decideNote").textContent="Additional data: I have a great sense of humour, a dog-friendly heart and the ability to hold a conversation about literally anything. Please reconsider the Approve button.";
+
+const slotList=["This weekend, chai first","A weekday evening, chai and a walk","Whenever you’re free, I’ll adjust"];
+let slot=slotList[0];
+function reply(){
+  const extra=shortlist.size?" Bonus dates I’m up for: "+[...shortlist].join(", ")+".":"";
+  $("#reply").textContent="Proposal approved ✅ Preferred slot: "+slot+"."+extra+" Reminder: per the rabdi clause, dessert is on Yash. 🌻";
+}
+$("#yes").onclick=()=>{
+  confetti();$("#afterYes").classList.remove("hide");$("#decideNote").textContent="Excellent decision. The committee is thrilled.";
+  $("#slots").innerHTML="";
+  slotList.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s;if(i===0)b.classList.add("on");
+    b.onclick=()=>{slot=s;$$("#slots button").forEach(x=>x.classList.remove("on"));b.classList.add("on");reply()};
+    $("#slots").appendChild(b)});
+  reply();
+  $("#afterYes").scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("#copy").onclick=async()=>{
+  const txt=$("#reply").textContent;
+  try{await navigator.clipboard.writeText(txt);$("#copied").textContent=" Copied. Send it to Yash.";}
+  catch(e){const r=document.createRange();r.selectNodeContents($("#reply"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("#copied").textContent=" Text selected. Copy it manually and send it to Yash."}
+};
+</script>
+</body>
+</html>
