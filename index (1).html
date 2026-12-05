@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sun:#FFC400;--ink:#16213E;--night:#090D20;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:#fff;font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wrap{max-width:820px;margin:0 auto;padding:30px 16px 40px}
+.chip{display:inline-block;background:var(--sun);color:var(--ink);border-radius:999px;padding:4px 13px;font-weight:700;font-size:.85rem}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:12px 0 6px}
+.lead{color:#cdd6f6;margin:0 0 14px;max-width:560px}
+.scene{position:relative;border:2px solid #26325e;border-radius:18px;overflow:hidden;background:#0b1230}
+.scene svg{display:block;width:100%;height:auto}
+.bgs{animation:bgtw 4s ease-in-out infinite}
+@keyframes bgtw{50%{opacity:.2}}
+.ff{animation:ff 5s ease-in-out infinite}
+@keyframes ff{0%,100%{opacity:.1;transform:translate(0,0)}50%{opacity:.95;transform:translate(1.2px,-1.6px)}}
+.edge{stroke:#3a4780;stroke-width:.5;stroke-dasharray:1.2 1.2;fill:none}
+.edge.lit{stroke:var(--sun);stroke-width:.8;stroke-dasharray:none;filter:drop-shadow(0 0 1px var(--sun))}
+.archer{stroke:#46548f;stroke-width:.35;stroke-dasharray:.9 1.1;fill:none;opacity:.8}
+.bow{stroke:#5a69a8;stroke-width:.5;fill:none;opacity:.75}
+.xs{fill:#aab6e6;opacity:.8}
+.star{cursor:pointer;outline:none}
+.star .core{fill:#26325e;stroke:#8fa0d6;stroke-width:.6}
+.star.lit .core{fill:var(--sun);stroke:#fff3b0;filter:drop-shadow(0 0 1.6px var(--sun))}
+.star text{font-size:3.4px;font-weight:800;fill:#cdd6f6;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-family:var(--body)}
+.star.lit text{fill:var(--ink)}
+.star .halo{fill:var(--sun);opacity:0}
+.star.lit .halo{opacity:.2;animation:twk 3s ease-in-out infinite}
+.star .ring{fill:none;stroke:#fff;stroke-width:.5;opacity:0}
+.star.sel .ring{opacity:.9}
+.star:focus-visible .core{stroke:#fff;stroke-width:1}
+@keyframes twk{50%{opacity:.4}}
+.trunk{transform-box:fill-box;transform-origin:0 100%;animation:sway 6s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(3deg)}}
+.ear{transform-box:fill-box;transform-origin:100% 15%;animation:flap 5s ease-in-out infinite}
+@keyframes flap{50%{transform:rotate(-5deg)}}
+.sf{transform-box:fill-box;transform-origin:50% 100%;animation:sfs 7s ease-in-out infinite}
+@keyframes sfs{50%{transform:rotate(2deg)}}
+.meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:12px}
+.btn{background:var(--sun);color:var(--ink);border:3px solid var(--sun);border-radius:999px;padding:10px 22px;font-weight:700;box-shadow:3px 3px 0 #000}
+.cap{color:#cdd6f6;min-height:1.6em;margin:10px 0 0}
+.shoot{position:absolute;left:-8%;font-size:34px;z-index:5;cursor:pointer;background:none;border:0;padding:8px;animation:shoot 2.4s linear forwards}
+@keyframes shoot{to{left:100%;transform:translateY(130px)}}
+footer{text-align:center;color:#9fb0e6;padding:0 20px 36px;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){.bgs,.ff,.star.lit .halo,.trunk,.ear,.sf{animation:none}.shoot{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="chip">🌠 Project Rabdi · Season 2</span>
+  <h1>Our sky</h1>
+  <p class="lead">Sagittarius, the archer, with a teapot hiding in his bow. Every date lights a star. Tap a glowing one to open it.</p>
+
+  <div class="scene" id="scene">
+    <svg id="sky" viewBox="0 0 100 130" role="group" aria-label="An elephant looking up at the Sagittarius archer constellation, one numbered star per date"></svg>
+  </div>
+  <div class="meta">
+    <b id="count"></b>
+    <button class="btn" id="shootBtn">Catch a shooting star ✨</button>
+  </div>
+  <p class="cap" id="cap" aria-live="polite"></p>
+</main>
+<footer>Made with questionable confidence, genuine intent and a bowl of rabdi. 🌻</footer>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* To light the next star after a date: set st to "lit" and add its href (e.g. "date-2.html"). */
+const S=[
+ {n:1,title:"Rabdi",x:90,y:24,st:"lit",href:"rabdi.html"},
+ {n:2,title:"Olive Garden",x:72,y:76,st:"lit",href:"date-1.html"},
+ {n:3,title:"Art and craft",x:40,y:78,st:"dim"},
+ {n:4,title:"Theatre night",x:18,y:64,st:"dim"},
+ {n:5,title:"Museum day",x:14,y:42,st:"dim"},
+ {n:6,title:"Meet the friends",x:30,y:26,st:"dim"},
+ {n:7,title:"Meet the sister",x:52,y:14,st:"dim"},
+ {n:8,title:"Rabdi, together",x:62,y:44,st:"dim"}
+];
+const E=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0],[7,1],[5,7],[5,2]];
+
+/* the rest of the archer: extra faint stars, drawn behind the numbered teapot */
+const X={ // name:[x,y]
+  head1:[22,6],head2:[30,2],head3:[37,7],
+  bowA:[45,0],bowB:[77,90],
+  hand:[8,24],
+  knee1:[8,80],foot1:[14,91],
+  knee2:[32,89],foot2:[44,97],
+  tip:[111,10]
+};
+const AL=[ // faint archer lines [a,b] using numbered stars (by index) or X names
+  ["x:head1","x:head2"],["x:head2","x:head3"],["x:head3","x:head1"],
+  ["x:head2",5],            // neck to shoulder
+  [5,"x:hand"],             // back arm
+  [3,"x:knee1"],["x:knee1","x:foot1"],
+  [2,"x:knee2"],["x:knee2","x:foot2"]
+];
+const pt=k=>typeof k==="string"?X[k.slice(2)]:[S[k].x,S[k].y];
+
+let h='<defs>'+
+ '<radialGradient id="mw"><stop offset="0" stop-color="#8a7bff" stop-opacity=".3"/><stop offset="1" stop-color="#8a7bff" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1030"/><stop offset=".6" stop-color="#121c46"/><stop offset="1" stop-color="#1d2a5c"/></linearGradient>'+
+ '<linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14264a"/><stop offset=".25" stop-color="#0d1a36"/><stop offset="1" stop-color="#060a18"/></linearGradient>'+
+ '<linearGradient id="eb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3bddd"/><stop offset=".55" stop-color="#8b95b8"/><stop offset="1" stop-color="#5b6489"/></linearGradient>'+
+ '<linearGradient id="ed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8590b4"/><stop offset="1" stop-color="#4b5478"/></linearGradient>'+
+ '<linearGradient id="ee" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aa5c8"/><stop offset="1" stop-color="#6d779c"/></linearGradient>'+
+ '<radialGradient id="sfc"><stop offset="0" stop-color="#3b210a"/><stop offset=".7" stop-color="#5a3310"/><stop offset="1" stop-color="#76461a"/></radialGradient>'+
+ '</defs>';
+h+='<rect width="100" height="130" fill="url(#sky)"/>';
+h+='<ellipse cx="60" cy="46" rx="86" ry="17" transform="rotate(-28 60 46)" fill="url(#mw)"/>';
+for(let i=0;i<95;i++){
+  h+=`<circle class="bgs" cx="${rnd(0,100).toFixed(1)}" cy="${rnd(0,98).toFixed(1)}" r="${rnd(.12,.45).toFixed(2)}" fill="#fff" opacity="${rnd(.35,.95).toFixed(2)}" style="animation-delay:${rnd(0,4).toFixed(1)}s"/>`;
+}
+
+/* ---- the archer + teapot constellation, kept well above the ground ---- */
+h+='<g transform="translate(3,1) scale(.8)">';
+/* faint archer body */
+AL.forEach(([a,b])=>{const A=pt(a),B=pt(b);h+=`<line class="archer" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`});
+Object.entries(X).forEach(([k,[x,y]])=>{if(k!=="tip"&&k!=="bowA"&&k!=="bowB")h+=`<circle class="xs" cx="${x}" cy="${y}" r=".95"/>`});
+/* the bow: a curve through Kaus Borealis, Kaus Media and Kaus Australis, with the string */
+h+=`<path class="bow" d="M${X.bowA[0]} ${X.bowA[1]} Q92 44 ${X.bowB[0]} ${X.bowB[1]}"/>`;
+h+=`<line class="archer" x1="${X.bowA[0]}" y1="${X.bowA[1]}" x2="${X.bowB[0]}" y2="${X.bowB[1]}"/>`;
+h+=`<circle class="xs" cx="${X.bowA[0]}" cy="${X.bowA[1]}" r=".95"/><circle class="xs" cx="${X.bowB[0]}" cy="${X.bowB[1]}" r=".95"/>`;
+/* the arrow: Delta -> Gamma (Alnasl) -> tip, pointing toward Scorpius */
+h+=`<line class="bow" x1="90" y1="24" x2="${X.tip[0]}" y2="${X.tip[1]}"/>`;
+h+=`<path d="M${X.tip[0]} ${X.tip[1]} l-4.6 .4 l2.2 -3.8 z" fill="#8f9ddb" opacity=".85" transform="rotate(8 ${X.tip[0]} ${X.tip[1]})"/>`;
+/* teapot edges + numbered stars */
+E.forEach(([a,b])=>{
+  const lit=S[a].st==="lit"&&S[b].st==="lit";
+  h+=`<line class="edge ${lit?"lit":""}" x1="${S[a].x}" y1="${S[a].y}" x2="${S[b].x}" y2="${S[b].y}"/>`;
+});
+S.forEach((s,i)=>{
+  h+=`<g class="star ${s.st}" data-i="${i}" tabindex="0" role="button" aria-label="Star ${s.n}: ${s.title}, ${s.st==="lit"?"lit, open it":"not yet lit"}">
+    <circle class="halo" cx="${s.x}" cy="${s.y}" r="6"/>
+    <circle class="ring" cx="${s.x}" cy="${s.y}" r="5.4"/>
+    <circle class="core" cx="${s.x}" cy="${s.y}" r="3.3"/>
+    <text x="${s.x}" y="${s.y}">${s.n}</text>
+    <circle cx="${s.x}" cy="${s.y}" r="7" fill="transparent"/>
+  </g>`;
+});
+h+='</g>';
+
+/* ---- ground ---- */
+h+='<path d="M0 104 Q16 99 34 102 T68 100 T100 101 V130 H0Z" fill="url(#gnd)"/>';
+h+='<path d="M0 104 Q16 99 34 102 T68 100 T100 101" fill="none" stroke="#2a4a7a" stroke-width=".4" opacity=".6"/>';
+h+='<path d="M0 112 Q28 108 56 111 T100 109 V130 H0Z" fill="#070c1d" opacity=".9"/>';
+/* grass */
+for(let i=0;i<70;i++){
+  const x=rnd(0,100),y=rnd(106,125),k=rnd(1.4,3.6);
+  h+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(-k*.4).toFixed(1)} ${(-k).toFixed(1)} ${(-k*.9).toFixed(1)} ${(-k*1.7).toFixed(1)} M${x.toFixed(1)} ${y.toFixed(1)} q${(k*.3).toFixed(1)} ${(-k).toFixed(1)} ${(k*.8).toFixed(1)} ${(-k*1.5).toFixed(1)}" stroke="#2b5a3c" stroke-width=".35" stroke-linecap="round" fill="none" opacity="${rnd(.45,.9).toFixed(2)}"/>`;
+}
+
+/* ---- sunflowers ---- */
+function sunflower(x,y,s,stem,tilt){
+  let p="";
+  for(let i=0;i<16;i++)p+=`<ellipse cx="0" cy="-5.4" rx="1.55" ry="3.8" transform="rotate(${i*22.5})" fill="#e89b00"/>`;
+  for(let i=0;i<16;i++)p+=`<ellipse cx="0" cy="-4.6" rx="1.5" ry="3.5" transform="rotate(${i*22.5+11.25})" fill="#FFC400"/>`;
+  for(let i=0;i<16;i++)p+=`<path d="M0 -3.4 V-7.4" stroke="#ffe27a" stroke-width=".18" opacity=".55" transform="rotate(${i*22.5+11.25})"/>`;
+  let seeds="";
+  for(let i=0;i<34;i++){const a=i*2.39996,r=Math.sqrt(i+.5)*.42;seeds+=`<circle cx="${(Math.cos(a)*r).toFixed(2)}" cy="${(Math.sin(a)*r).toFixed(2)}" r=".26" fill="#a9712c" opacity=".75"/>`}
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M0 0 Q${tilt*.6} ${stem*.5} ${tilt*.2} ${stem}" stroke="#2f6b3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M${tilt*.28} ${stem*.62} q-6 -2.5 -8 -7.5 q6 0 8 7.5z" fill="#2c6a3a"/>
+    <path d="M${tilt*.22} ${stem*.78} q6 -2 8 -7 q-6 -.4 -8 7z" fill="#245a31"/>
+    <g class="sf" transform="rotate(${tilt*-1.2})">${p}<circle r="3.1" fill="url(#sfc)"/>${seeds}</g>
+  </g>`;
+}
+h+=sunflower(58,107,.62,14,-3)+sunflower(66,109,.5,11,3)+sunflower(78,106,.72,17,-2)+sunflower(88,110,.55,12,4);
+
+/* ---- fireflies ---- */
+for(let i=0;i<9;i++)h+=`<circle class="ff" cx="${rnd(4,96).toFixed(1)}" cy="${rnd(96,122).toFixed(1)}" r=".4" fill="#ffe27a" style="animation-delay:${rnd(0,5).toFixed(1)}s"/>`;
+
+/* ---- the elephant, head tilted up toward the stars ---- */
+h+=`<g transform="translate(9,95) scale(.66)">
+  <ellipse cx="23" cy="34.6" rx="22" ry="1.9" fill="#03050c" opacity=".55"/>
+  <!-- far legs -->
+  <path d="M13 22 L12.5 33 Q15.2 35 18.2 33.2 L18.6 22Z" fill="url(#ed)"/>
+  <path d="M30 22 L29.6 33 Q32.4 35 35.4 33.2 L36 21Z" fill="url(#ed)"/>
+  <!-- tail -->
+  <path d="M3.2 12.5 C-.5 15 -1.2 21 .6 26.5" stroke="#6d779c" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+  <path d="M.6 26.5 q-1.6 2.6 -.4 4.4 q1.6 -1 1.8 -4.2z" fill="#3c4463"/>
+  <!-- body -->
+  <path d="M4 15 C3.4 7 10 2.6 19 2.6 C27.6 2.6 33 5.6 35.4 10 L35.6 22 C35.4 27 32 28.6 28 28.6 L10.6 28.6 C5.8 28.6 4.4 22 4 15Z" fill="url(#eb)"/>
+  <!-- skin folds -->
+  <g stroke="#566083" stroke-width=".35" fill="none" opacity=".6" stroke-linecap="round">
+    <path d="M9 9 q3 2 6.5 1.4"/><path d="M12 14 q5 2.2 10 1"/><path d="M22 7 q4 2 8 1.6"/><path d="M8 20 q4 2 9 .8"/><path d="M24 19 q4 2 8 .6"/><path d="M16 24 q3 1.4 7 .6"/>
+  </g>
+  <!-- rim light from the stars -->
+  <path d="M4.4 11 C6 5.4 12 2.8 19 2.8 C26 2.8 31 5.2 34 9" stroke="#d3dbf7" stroke-width=".55" opacity=".5" fill="none" stroke-linecap="round"/>
+  <!-- near legs -->
+  <path d="M5.4 19 Q4.6 28 5.8 33.2 Q8.8 35.2 11.8 33.4 L13.2 22Z" fill="url(#eb)"/>
+  <path d="M26.6 22 Q25.8 28 26.2 33.2 Q29.2 35.4 32.6 33.6 L34 19Z" fill="url(#eb)"/>
+  <g stroke="#566083" stroke-width=".3" fill="none" opacity=".6"><path d="M6 27 q2.6 1.2 5.4 0"/><path d="M27 27 q3 1.2 6 0"/></g>
+  <g fill="#e6dcc8" opacity=".9"><ellipse cx="7" cy="33.6" rx=".9" ry=".65"/><ellipse cx="9.2" cy="34" rx=".9" ry=".65"/><ellipse cx="11" cy="33.6" rx=".8" ry=".6"/><ellipse cx="28" cy="33.8" rx=".9" ry=".65"/><ellipse cx="30.4" cy="34.1" rx=".9" ry=".65"/><ellipse cx="32.4" cy="33.8" rx=".8" ry=".6"/></g>
+  <!-- head, tilted up -->
+  <g transform="translate(35.5,10.5) rotate(-18)">
+    <path d="M-7 -5.6 C-3 -10.5 6 -10 8.4 -3.4 C10.4 1.6 8.6 8.6 3.8 11 C-1.6 12.6 -7.4 8.8 -8.4 2.6 C-8.8 -1.4 -8.4 -3.6 -7 -5.6Z" fill="url(#eb)"/>
+    <path d="M-6 -4.6 C-2 -8.6 5 -8.2 7 -2.8" stroke="#d3dbf7" stroke-width=".5" opacity=".5" fill="none" stroke-linecap="round"/>
+    <!-- trunk, tapering, lifted -->
+    <g class="trunk" fill="none" stroke-linecap="round">
+      <path d="M5.6 4.2 C9.4 3.6 12 -1 12.8 -6" stroke="#8b95b8" stroke-width="5.4"/>
+      <path d="M12.8 -6 C13.6 -10.6 13.4 -14.4 12.6 -17" stroke="#8791b5" stroke-width="4.3"/>
+      <path d="M12.6 -17 C12.2 -20.2 14 -22.4 16.4 -21.6 C18.2 -21 18.4 -19 17.2 -18.2" stroke="#7d87ab" stroke-width="3.2"/>
+      <g stroke="#566083" stroke-width=".35" opacity=".65"><path d="M9.6 .6 l3.2 -1.4"/><path d="M11 -2.6 l3.4 -1"/><path d="M12 -6.4 l3.2 -.4"/><path d="M12.4 -9.6 l3 .2"/><path d="M12.6 -12.8 l2.8 .6"/><path d="M12.4 -15.6 l2.4 .8"/></g>
+      <path d="M7.2 2.6 C10.4 1.6 12.4 -2 13.2 -6.4" stroke="#c0c9e6" stroke-width=".5" opacity=".45"/>
+    </g>
+    <!-- ear -->
+    <g class="ear">
+      <path d="M-1.6 -6 C-12 -9.6 -17.6 1.4 -14 12.8 C-11.6 19.4 -4.6 18.4 -1.8 10.4Z" fill="url(#ee)"/>
+      <path d="M-2.6 -4.2 C-10 -6.6 -14 2 -11.6 10.8 C-9.8 15.4 -5 14.6 -3 9Z" fill="#a9b3d4" opacity=".4"/>
+      <g stroke="#566083" stroke-width=".3" fill="none" opacity=".6"><path d="M-3.4 -3 C-8 -.6 -10 4 -9.6 9"/><path d="M-3.6 .6 C-7 3 -8 6.6 -7.4 10.4"/><path d="M-4 4 C-6 6 -6.4 8.6 -5.8 11"/></g>
+    </g>
+    <!-- tusk -->
+    <path d="M4.2 6.4 C7.6 9.2 11.2 8.6 12.6 4.6" stroke="#f1e9d6" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <path d="M4.6 6 C7.4 8 10 7.8 11.6 5.4" stroke="#fffbe8" stroke-width=".4" opacity=".7" fill="none"/>
+    <!-- eye: looking up, a star in it -->
+    <ellipse cx="2.6" cy="-2" rx="1.55" ry="1.3" fill="#0a0f22"/>
+    <circle cx="3.1" cy="-2.7" r=".5" fill="#fff"/><circle cx="2" cy="-1.5" r=".22" fill="#cfd8ff"/>
+    <path d="M.8 -3.6 q1.8 -1.6 3.6 -.4" stroke="#2e3556" stroke-width=".5" fill="none" stroke-linecap="round"/>
+    <path d="M1.2 -3.8 l-.9 -.9 M2.4 -4.3 l-.2 -1.2 M3.8 -4.2 l.7 -1" stroke="#2e3556" stroke-width=".28" stroke-linecap="round"/>
+  </g>
+</g>`;
+
+$("#sky").innerHTML=h;
+$("#count").textContent=S.filter(s=>s.st==="lit").length+" of "+S.length+" stars lit";
+
+function pick(i){
+  const s=S[i],cap=$("#cap");
+  $$(".star",$("#sky")).forEach(g=>g.classList.toggle("sel",+g.dataset.i===i));
+  if(s.st==="lit"&&s.href){
+    cap.textContent="Star "+s.n+": "+s.title+". Opening…";
+    setTimeout(()=>{location.href=s.href},450);
+  }else{
+    cap.textContent="Star "+s.n+" is still dark. The elephant is patient.";
+  }
+}
+$$(".star",$("#sky")).forEach(g=>{
+  g.addEventListener("click",()=>pick(+g.dataset.i));
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(+g.dataset.i)}});
+});
+
+$("#shootBtn").onclick=function(){
+  const wrap=$("#scene"),w=$("#cap");
+  $$(".shoot",wrap).forEach(x=>x.remove());
+  const s=document.createElement("button");
+  s.className="shoot";s.textContent="🌠";s.setAttribute("aria-label","Shooting star, tap to catch");
+  s.style.top=(5+Math.random()*30)+"%";
+  let caught=false;
+  s.onclick=()=>{caught=true;s.remove();w.textContent="Caught it! Wish made. The elephant saw it too."};
+  s.onanimationend=()=>{s.remove();if(!caught)w.textContent="Missed it. Don’t worry, they come around often."};
+  w.textContent="Quick, tap it!";
+  wrap.appendChild(s);
+};
+</script>
+</body>
+</html>
